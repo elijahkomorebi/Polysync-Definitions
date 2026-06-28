@@ -16,9 +16,11 @@ declare _POLY_2: boolean
 
 declare _LOCALTEST: boolean
 
+declare function warn(message: string)
+
 declare function wait(seconds: number?)
-    
-declare function spawn(callback: () -> (), ...: any)
+
+declare function spawn(callback: () -> ())
 
 declare function tick(): number
 
@@ -93,6 +95,7 @@ declare History: CreatorHistory
 declare CreatorGUI: CreatorGUI
 
 declare Preferences: PreferencesService
+
 declare class PTSignalConnection
 	function Disconnect(self): ()
 end
@@ -859,7 +862,7 @@ end
 declare class RigidBody extends Physical
 	Velocity : Vector3
 	AngularVelocity : Vector3
-	UseGravity : boolean
+	GravityScale : number
 	Mass : number
 	Friction : number
 	Drag : number
@@ -1015,6 +1018,7 @@ declare class Player extends NPC
 	StaminaRegen : number
 	StaminaBurn : number
 	RespawnTime : number
+	KeepInventory : boolean
 	UseHeadTurning : boolean
 	UseBubbleChat : boolean
 	AutoLoadAppearance : boolean
@@ -1186,6 +1190,7 @@ declare class Sound extends Dynamic
 	Audio : AudioAsset
 	Volume : number
 	Pitch : number
+	Pan : number
 	Autoplay : boolean
 	Loop : boolean
 	LoopStart : number
@@ -1457,6 +1462,7 @@ New: (NetworkedObject?) -> (Team),
 
 declare class Stat extends Instance
 	DisplayName : string
+	Visible : boolean
 	function GetDisplayName(self): string
 	function Set(self, player: Player, val: number): nil
 	function Set(self, player: Player, val: string): nil
@@ -1490,6 +1496,7 @@ declare class PlayerDefaults extends HiddenBase
 	Stamina : number
 	MaxStamina : number
 	StaminaRegen : number
+	KeepInventory : boolean
 	UseHeadTurning : boolean
 	UseBubbleChat : boolean
 	AutoLoadAppearance : boolean
@@ -1695,6 +1702,7 @@ end
 
 declare class Stats extends Instance
 	function GetStats(self): { Stat }
+	function GetVisibleStats(self): { Stat }
 end
 
 declare class Teams extends Instance
@@ -2001,6 +2009,7 @@ end
 
 declare class CoreUIService extends Instance
 	CtrlLockCursor : CtrlLockCursor
+	ChatBubbleRenderDistance : number
 	UseUserCard : boolean
 	UseChat : boolean
 	UseHealthBar : boolean
@@ -2437,6 +2446,7 @@ declare class NetMessage
 	function AddVector2(self, key: string, value: Vector2): nil
 	function AddVector3(self, key: string, value: Vector3): nil
 	function AddColor(self, key: string, value: Color): nil
+	function AddQuaternion(self, key: string, value: Quaternion): nil
 	function AddInstance(self, key: string, value: Instance): nil
 	function AddBuffer(self, key: string, buffer: buffer): nil
 	function GetString(self, key: string): string
@@ -2446,6 +2456,7 @@ declare class NetMessage
 	function GetVector2(self, key: string): Vector2
 	function GetVector3(self, key: string): Vector3
 	function GetColor(self, key: string): Color
+	function GetQuaternion(self, key: string): Quaternion
 	function GetInstance(self, key: string): Instance
 	function GetBuffer(self, key: string): buffer
 end
@@ -2483,6 +2494,7 @@ declare class Bounds
 	function Encapsulate(self, point: Vector3): Bounds
 	function Expand(self, amount: number): Bounds
 	function Intersects(self, other: Bounds): boolean
+	function Intersection(self, other: Bounds): Bounds
 	function SetMinMax(self, min: Vector3, max: Vector3): Bounds
 	function Distance(self, point: Vector3): number
 	function SqrDistance(self, point: Vector3): number
@@ -2495,6 +2507,7 @@ Contains: (Bounds, Vector3) -> (boolean),
 Encapsulate: (Bounds, Vector3) -> (Bounds),
 Expand: (Bounds, number) -> (Bounds),
 Intersects: (Bounds, Bounds) -> (boolean),
+Intersection: (Bounds, Bounds) -> (Bounds),
 SetMinMax: (Bounds, Vector3, Vector3) -> (Bounds),
 Distance: (Bounds, Vector3) -> (number),
 SqrDistance: (Bounds, Vector3) -> (number),
