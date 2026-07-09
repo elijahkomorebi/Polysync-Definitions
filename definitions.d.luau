@@ -96,6 +96,8 @@ declare CreatorGUI: CreatorGUI
 
 declare Preferences: PreferencesService
 
+declare Hooks: HookService
+
 declare class PTSignalConnection
 	function Disconnect(self): ()
 end
@@ -266,6 +268,13 @@ declare class PlayerMovementMode end
 declare class PlayerMovementModeEnum extends Enum
 	Default:PlayerMovementMode
 	Scripted:PlayerMovementMode
+end
+declare class PlayerRotationMode end
+declare class PlayerRotationModeEnum extends Enum
+	Automatic:PlayerRotationMode
+	CameraLocked:PlayerRotationMode
+	Movement:PlayerRotationMode
+	MovementCtrlLockOnly:PlayerRotationMode
 end
 declare class BuiltInAudioPreset end
 declare class BuiltInAudioPresetEnum extends Enum
@@ -673,6 +682,7 @@ type ENUM_LIST = {
 	ParticleOrientation:ParticleOrientationEnum,
 	ForceMode:ForceModeEnum,
 	PlayerMovementMode:PlayerMovementModeEnum,
+	PlayerRotationMode:PlayerRotationModeEnum,
 	BuiltInAudioPreset:BuiltInAudioPresetEnum,
 	FontPreset:BuiltInTextFontPresetEnum,
 	GradientImageFill:GradientImageFillEnum,
@@ -734,6 +744,8 @@ declare class Instance extends NetworkedObject
 	ChildRemoved : PTSignal<Instance>
 	ChildDeleting : PTSignal<Instance>
 	ChildDeleted : PTSignal<Instance>
+	TagAdded : PTSignal<string>
+	TagRemoved : PTSignal<string>
 	function GetDescendants(self): { Instance }
 	function FindChild(self, name: string): Instance
 	function WaitChild(self, name: string, timeoutSec: number?): Instance
@@ -1025,6 +1037,7 @@ declare class Player extends NPC
 	AllowAnimationWhileMoving : boolean
 	Team : Team
 	MovementMode : PlayerMovementMode
+	RotationMode : PlayerRotationMode
 	NetworkPing : number
 	IsAdmin : boolean
 	IsCreator : boolean
@@ -1208,6 +1221,7 @@ declare class Sound extends Dynamic
 	function PlayOneShot(self, volume: number?): nil
 	function Pause(self): nil
 	function Stop(self): nil
+	function GetPeakVolume(self): number
 end
 declare Sound: {
 New: (NetworkedObject?) -> (Sound),
@@ -1816,6 +1830,14 @@ New: (NetworkedObject?) -> (StringValue),
 }
 
 
+declare class VariantValue extends ValueBase
+	Value : Variant
+end
+declare VariantValue: {
+New: (NetworkedObject?) -> (VariantValue),
+}
+
+
 declare class Vector2Value extends ValueBase
 	Value : Vector2
 end
@@ -2101,6 +2123,12 @@ end
 declare class SocialService extends Instance
 end
 
+declare class HookService extends Instance
+	Updated : PTSignal<number>
+	PreRendered : PTSignal
+	PostRendered : PTSignal
+end
+
 declare class CreatorHistory extends Instance
 	function NewAction(self, title: string): nil
 	function AddDoCallback(self, callback: () -> ()): nil
@@ -2324,6 +2352,7 @@ end
 declare class InputButtonCollection
 	function AddButton(self, btn: InputButton): nil
 	function RemoveButton(self, btn: InputButton): nil
+	function GetButtons(self): { InputButton }
 end
 
 declare class InputButton
@@ -2447,6 +2476,7 @@ declare class NetMessage
 	function AddVector3(self, key: string, value: Vector3): nil
 	function AddColor(self, key: string, value: Color): nil
 	function AddQuaternion(self, key: string, value: Quaternion): nil
+	function AddVariant(self, key: string, value: Variant): nil
 	function AddInstance(self, key: string, value: Instance): nil
 	function AddBuffer(self, key: string, buffer: buffer): nil
 	function GetString(self, key: string): string
@@ -2457,6 +2487,7 @@ declare class NetMessage
 	function GetVector3(self, key: string): Vector3
 	function GetColor(self, key: string): Color
 	function GetQuaternion(self, key: string): Quaternion
+	function GetVariant(self, key: string): Variant
 	function GetInstance(self, key: string): Instance
 	function GetBuffer(self, key: string): buffer
 end
@@ -2479,6 +2510,16 @@ declare class ScriptSharedTable
 	function __index(self, index: any): any
 	function __newindex(self, index: any, val: any): nil
 end
+
+declare class Variant
+	Value : any
+	function __tostring(self, v: Variant): string
+end
+declare Variant: {
+New: () -> (Variant),
+New: (any) -> (Variant),
+}
+
 
 declare class Bounds
 	Center : Vector3
